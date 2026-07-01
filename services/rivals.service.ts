@@ -1,18 +1,18 @@
 import { supabase } from "@/lib/supabase/client";
 
-export const getRivals = async () => {
+export async function getRivals() {
   const { data, error } = await supabase
     .from("rivals")
     .select("*")
     .order("name", { ascending: true });
 
   if (error) {
-    console.error("GET ERROR:", error);
-    throw error;
+    console.error("getRivals error:", error);
+    return [];
   }
 
   return data;
-};
+}
 
 export const createRival = async (rival: {
   name: string;
