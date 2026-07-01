@@ -76,7 +76,7 @@ export default function RivalTable({ rivals }: { rivals: any[] }) {
   );
 
   return (
-    <div className="p-10 px-20 flex flex-col gap-6">
+    <div className="p-10 px-4 md:px-20 flex flex-col gap-6">
       {/* Header */}
       <div className="flex justify-between items-center">
         <h1 className="text-xl font-semibold">Rival list</h1>
@@ -109,7 +109,7 @@ export default function RivalTable({ rivals }: { rivals: any[] }) {
                   });
                   form.reset();
                   setOpen(false); // ปิด Modal
-
+                  setSearch("");
                   router.refresh();
                 } catch (error) {
                   console.error(error);
