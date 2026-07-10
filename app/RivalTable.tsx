@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Search, Plus, Pencil, Trash2 } from "lucide-react";
+import { Search, Plus, Trash2 } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -71,6 +71,8 @@ export default function RivalTable({ rivals }: { rivals: any[] }) {
     },
   });
 
+  const { isDirty, isSubmitting } = form.formState;
+
   const filtered = rivals.filter((r) =>
     `${r.name} ${r.tier}`.toLowerCase().includes(search.toLowerCase()),
   );
@@ -89,7 +91,7 @@ export default function RivalTable({ rivals }: { rivals: any[] }) {
               Add
             </Button>
           </DialogTrigger>
-          <DialogContent className="sm:max-w-[400px]">
+          <DialogContent className="sm:max-w-100">
             <DialogHeader>
               <DialogTitle>Add Rival</DialogTitle>
             </DialogHeader>
@@ -166,7 +168,9 @@ export default function RivalTable({ rivals }: { rivals: any[] }) {
               </div>
 
               {/* Submit */}
-              <Button type="submit">Save</Button>
+              <Button type="submit" disabled={!isDirty || isSubmitting}>
+                {isSubmitting ? "Saving..." : "Save"}
+              </Button>
             </form>
           </DialogContent>
         </Dialog>
