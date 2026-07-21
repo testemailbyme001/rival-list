@@ -125,7 +125,7 @@ export default function RivalTable({ rivals }: Readonly<RivalTableProps>) {
     <div className="p-10 px-4 md:px-20 flex flex-col gap-6">
       {/* Header */}
       <div className="flex justify-between items-center">
-        <h1 className="text-xl font-semibold">Rival list</h1>
+        <h1 className="text-xl font-semibold">Rival list ({rivals.length})</h1>
 
         {/* Modal */}
         <Dialog open={open} onOpenChange={setOpen}>
@@ -292,6 +292,7 @@ export default function RivalTable({ rivals }: Readonly<RivalTableProps>) {
         <Table>
           <TableHeader>
             <TableRow>
+              <TableHead>NO.</TableHead>
               <TableHead>
                 <button
                   type="button"
@@ -305,7 +306,7 @@ export default function RivalTable({ rivals }: Readonly<RivalTableProps>) {
               <TableHead>TIER</TableHead>
               <TableHead>W/L</TableHead>
               <TableHead>STATUS</TableHead>
-              <TableHead className="text-right">ACTION</TableHead>
+              <TableHead></TableHead>
             </TableRow>
           </TableHeader>
 
@@ -319,9 +320,12 @@ export default function RivalTable({ rivals }: Readonly<RivalTableProps>) {
 
                 return (
                   <TableRow
-                    key={index}
+                    key={rival.id}
                     className={cn("transition-colors", rowColor)}
                   >
+                    <TableCell className="font-medium">
+                      {sortedFiltered.length - index}
+                    </TableCell>
                     <TableCell className="font-medium">{rival.name}</TableCell>
 
                     <TableCell>
@@ -351,15 +355,7 @@ export default function RivalTable({ rivals }: Readonly<RivalTableProps>) {
                     </TableCell>
 
                     <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        {/* <Button
-                          variant="ghost"
-                          size="icon"
-                          className="hover:text-blue-600"
-                        >
-                          <Pencil size={16} />
-                        </Button> */}
-
+                      <div className="flex items-center ">
                         <Button
                           variant="ghost"
                           size="icon"
