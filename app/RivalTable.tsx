@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Search, Plus, Trash2 } from "lucide-react";
+import { useMemo, useState } from "react";
+import { Search, Plus, Trash2, ArrowDownAZ, ArrowUpZA } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,17 @@ import { createRival, deleteRival } from "@/services/rivals.service";
 
 import { useRouter } from "next/navigation";
 
+type SortDirection = "asc" | "desc" | null;
+type Rival = {
+  id: string;
+  name: string;
+  tier: "B" | "B+" | "A" | "A+";
+  result: "win" | "lose";
+  is_blocked: boolean;
+};
+interface RivalTableProps {
+  rivals: readonly Rival[];
+}
 import {
   Table,
   TableHeader,
@@ -55,11 +66,20 @@ type FormData = z.infer<typeof schema>;
 
 /* ---------------- COMPONENT ---------------- */
 
-export default function RivalTable({ rivals }: { rivals: any[] }) {
+export default function RivalTable({ rivals }: Readonly<RivalTableProps>) {
   const [search, setSearch] = useState("");
+  const [sortDirection, setSortDirection] = useState<SortDirection>(null);
   const [deleteTarget, setDeleteTarget] = useState<any | null>(null);
   const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  let sortIcon = null;
+
+  if (sortDirection === "asc") {
+    sortIcon = <ArrowDownAZ size={16} />;
+  } else if (sortDirection === "desc") {
+    sortIcon = <ArrowUpZA size={16} />;
+  }
 
   const form = useForm<FormData>({
     resolver: zodResolver(schema),
@@ -76,6 +96,30 @@ export default function RivalTable({ rivals }: { rivals: any[] }) {
   const filtered = rivals.filter((r) =>
     `${r.name} ${r.tier}`.toLowerCase().includes(search.toLowerCase()),
   );
+
+  const sortedFiltered = useMemo(() => {
+    // default: ไม่ sort
+    if (sortDirection === null) {
+      return filtered;
+    }
+
+    return [...filtered].sort((a, b) => {
+      const result = a.name.localeCompare(b.name, undefined, {
+        sensitivity: "base",
+      });
+
+      return sortDirection === "asc" ? result : -result;
+    });
+  }, [filtered, sortDirection]);
+
+  const handleSort = () => {
+    setSortDirection((current) => {
+      if (current === null) return "asc";
+      if (current === "asc") return "desc";
+
+      return null;
+    });
+  };
 
   return (
     <div className="p-10 px-4 md:px-20 flex flex-col gap-6">
@@ -201,15 +245,20 @@ export default function RivalTable({ rivals }: { rivals: any[] }) {
                   variant="destructive"
                   onClick={async () => {
                     try {
-                      await deleteRival(deleteTarget.id);
+                      await deleteRival(deleteTarget?.id);
 
                       toast.success("Rival deleted!");
 
                       setDeleteTarget(null);
 
                       router.refresh();
-                    } catch (error: any) {
-                      toast.error("Delete failed:", error);
+                    } catch (error: unknown) {
+                      toast.error(
+                        "Delete failed: " +
+                          (error instanceof Error
+                            ? error.message
+                            : String(error)),
+                      );
                     }
                   }}
                 >
@@ -243,7 +292,16 @@ export default function RivalTable({ rivals }: { rivals: any[] }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>NAME</TableHead>
+              <TableHead>
+                <button
+                  type="button"
+                  onClick={handleSort}
+                  className="flex w-full items-center justify-between"
+                >
+                  NAME
+                  {sortIcon}
+                </button>
+              </TableHead>
               <TableHead>TIER</TableHead>
               <TableHead>W/L</TableHead>
               <TableHead>STATUS</TableHead>
@@ -252,8 +310,8 @@ export default function RivalTable({ rivals }: { rivals: any[] }) {
           </TableHeader>
 
           <TableBody>
-            {filtered.length ? (
-              filtered.map((rival, index) => {
+            {sortedFiltered.length ? (
+              sortedFiltered.map((rival, index) => {
                 const rowColor =
                   rival.result === "win"
                     ? "bg-green-50/60 hover:bg-green-50"

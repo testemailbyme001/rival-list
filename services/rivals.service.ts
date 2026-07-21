@@ -4,7 +4,7 @@ export async function getRivals() {
   const { data, error } = await supabase
     .from("rivals")
     .select("*")
-    .order("name", { ascending: true });
+    .order("created_at", { ascending: false });
 
   if (error) {
     console.error("getRivals error:", error);
